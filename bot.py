@@ -12,6 +12,7 @@ from app.db import (
     get_total_spent,
     is_admin,
     list_categories,
+    reset_user_stats,
     set_budget,
 )
 from app.validators import parse_non_negative_decimal, parse_positive_decimal
@@ -61,9 +62,30 @@ def handle_start(message: types.Message) -> None:
         "• Добавить трату — записать расход по категории\n"
         "• Установить бюджет — задать месячный лимит\n"
         "• Статистика — посмотреть расходы и остаток бюджета\n"
-        "• Категории — список доступных категорий"
+        "• Категории — список доступных категорий\n"
+        "• /reset — обнулить статистику и бюджет"
     )
     bot.send_message(message.chat.id, text, reply_markup=build_main_keyboard(admin_flag))
+
+
+@bot.message_handler(commands=["reset"])
+def handle_reset_stats(message: types.Message) -> None:
+    user_states.pop(message.from_user.id, None)
+    db_user_id = get_or_create_db_user(message)
+    admin_flag = is_admin(message.from_user.id, ADMIN_IDS)
+    try:
+        reset_user_stats(db_user_id)
+        bot.send_message(
+            message.chat.id,
+            "Статистика обнулена: все расходы и бюджет удалены.",
+            reply_markup=build_main_keyboard(admin_flag),
+        )
+    except Exception as e:
+        bot.send_message(
+            message.chat.id,
+            f"Не удалось обнулить статистику: {e}",
+            reply_markup=build_main_keyboard(admin_flag),
+        )
 
 
 @bot.message_handler(func=lambda m: m.text == "Отмена")
