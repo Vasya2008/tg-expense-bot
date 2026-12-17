@@ -145,3 +145,17 @@ def get_admin_stats() -> dict:
             "expenses_count": expenses_cnt,
             "total_amount": total_sum,
         }
+
+
+def reset_user_stats(user_id: int) -> None:
+    with db_cursor(commit=True) as cur:
+        cur.execute(
+            "DELETE FROM expenses WHERE user_id = %s",
+            (user_id,),
+        )
+        cur.execute(
+            "DELETE FROM budgets WHERE user_id = %s",
+            (user_id,),
+        ),
+            "total_amount": total_sum,
+        }
