@@ -2,7 +2,7 @@ from decimal import Decimal
 import telebot
 from telebot import types
 
-from app.config import ADMIN_IDS, BOT_TOKEN
+from app.config import ADMIN_IDS
 from app.db import (
     add_expense,
     ensure_user,
@@ -17,8 +17,10 @@ from app.db import (
 )
 from app.validators import parse_non_negative_decimal, parse_positive_decimal
 
+BOT_TOKEN = "9071548798:AAFx85FLLsDfVoMd-QTUDQR5s48q1E6AeEc"
+
 if not BOT_TOKEN:
-    raise RuntimeError("BOT_TOKEN не задан в файле .env")
+    raise RuntimeError("BOT_TOKEN не задан")
 
 bot = telebot.TeleBot(BOT_TOKEN)
 user_states: dict[int, dict] = {}
@@ -269,6 +271,11 @@ def handle_fallback(message: types.Message) -> None:
         "Выбери действие с помощью кнопок ниже или нажми /start.",
         reply_markup=build_main_keyboard(admin_flag),
     )
+
+
+if __name__ == "__main__":
+    print("Бот запущен...")
+    bot.infinity_polling(skip_pending=True)
 
 
 if __name__ == "__main__":
